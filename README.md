@@ -30,8 +30,6 @@ python3 -m http.server 8765      # http://127.0.0.1:8765/
 
 ## 3. 배포 (GitHub Pages)
 
-지금 상태로 **바로 배포 가능**하다. 공개 저장소 + Pages만 있으면 되고, 빌드 단계가 없다.
-
 ```bash
 # @Gros19 계정으로
 mkdir aiget-landing && cp -r projects/aiget-landing/* aiget-landing/
@@ -41,7 +39,7 @@ gh api -X POST repos/Gros19/aiget-landing/pages -f source[branch]=main -f source
 # 결과 URL: https://gros19.github.io/aiget-landing/
 ```
 
-> **공개 배포는 사용자 결정 사항이다.** 공개 저장소·공개 페이지는 사용자 이름으로 인터넷에 나가는 일이라 승인 없이 만들지 않았다. 위 명령은 승인 후 그대로 실행하면 된다.
+> **배포 완료 (2026-12-05)**: 공개 저장소 `Gros19/aiget-landing`, Pages `main` / `(root)`, 라이브 <https://gros19.github.io/aiget-landing/>. 아래 명령은 재현·이전용으로 남긴다.
 >
 > 실제 서비스 도메인을 쓰려면: ⑴ 도메인 구입(`aiget.kr` 등, 연 1~3만 원) ⑵ 저장소에 `CNAME` 파일 추가 ⑶ DNS에 `CNAME → gros19.github.io` ⑷ Pages 설정에서 custom domain + Enforce HTTPS. **이때 같은 도메인의 메일(`hello@aiget.kr`)을 만들어 Footer·FAQ 주소를 바꿔야** AWS Activate Founders의 "신청서 이메일 도메인 = 회사 웹사이트 도메인" 조건을 만족한다.
 >
