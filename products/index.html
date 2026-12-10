@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AIGET — developer tooling for testable AI systems</title>
+<meta name="description" content="AIGET builds owned developer tools: an open-source web operations runner on Chrome DevTools MCP, and diagnostics for RAG version conflicts and per-answer cost. Measured numbers with their conditions, including where the methods fail.">
+<style>
+  :root{
+    --ink:#12161c; --muted:#5b6472; --line:#e3e6ea; --bg:#ffffff; --soft:#f6f7f9;
+    --accent:#1f6feb; --ok:#0f7b4f; --warn:#8a5a00;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);
+       font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+       line-height:1.62;-webkit-font-smoothing:antialiased}
+  .wrap{max-width:880px;margin:0 auto;padding:0 22px}
+  header{border-bottom:1px solid var(--line);padding:22px 0}
+  .brand{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap}
+  .brand b{font-size:20px;letter-spacing:.02em}
+  .brand span{color:var(--muted);font-size:13px}
+  h1{font-size:34px;line-height:1.25;margin:38px 0 10px;letter-spacing:-.02em}
+  h2{font-size:20px;margin:44px 0 10px;letter-spacing:-.01em}
+  h3{font-size:16px;margin:26px 0 6px}
+  p{margin:10px 0}
+  .lead{font-size:17px;color:#2b323d}
+  .muted{color:var(--muted)}
+  .small{font-size:13px}
+  .cta{display:inline-block;margin:14px 10px 0 0;padding:10px 16px;border:1px solid var(--ink);
+       border-radius:8px;text-decoration:none;color:var(--ink);font-weight:600;font-size:14px}
+  .cta.primary{background:var(--ink);color:#fff}
+  .card{border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin:14px 0;background:var(--bg)}
+  .card h3{margin-top:0}
+  .tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;
+       border:1px solid var(--line);background:var(--soft);color:var(--muted);margin-left:8px;vertical-align:middle}
+  .tag.live{background:#eaf6ef;border-color:#cfe9da;color:var(--ok)}
+  .tag.dev{background:#fdf5e6;border-color:#f0e0bf;color:var(--warn)}
+  table{width:100%;border-collapse:collapse;margin:14px 0;font-size:14px}
+  th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+  th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600}
+  code{background:var(--soft);padding:1px 5px;border-radius:4px;font-size:13px}
+  ul{margin:8px 0 8px 20px;padding:0}
+  li{margin:5px 0}
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 14px;color:var(--muted);font-size:14px}
+  footer{border-top:1px solid var(--line);margin-top:52px;padding:22px 0 60px;color:var(--muted);font-size:13px}
+  a{color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header>
+  <div class="brand"><b>AIGET</b><span>Owned developer tooling · Republic of Korea</span></div>
+</header>
+
+<h1>Developer tooling for AI systems you can actually test.</h1>
+<p class="lead">AIGET builds software it owns and measures. Two problems drive the work: browser automation that breaks silently on an admin screen, and retrieval systems that answer from the wrong document version — or answer correctly at a cost nobody counted.</p>
+<p class="small muted">Registered sole proprietorship in Korea · business registration 701-37-01525 (opened 2025-09-24) · no outside funding</p>
+<a class="cta primary" href="https://github.com/Gros19/aiget-webops-mcp">View the open-source runner</a>
+<a class="cta" href="mailto:aiget0924@gmail.com">aiget0924@gmail.com</a>
+
+<h2>What we build</h2>
+
+<div class="card">
+  <h3>1. Web operations runner <span class="tag live">Open source · Apache-2.0</span></h3>
+  <p><a href="https://github.com/Gros19/aiget-webops-mcp">aiget-webops-mcp</a> replays the work people still do by hand on admin screens — open, look up, copy the table, publish, verify links — from a single JSON scenario, and leaves a result, evidence, and a failure class behind.</p>
+  <ul>
+    <li>Browser engine: the Chrome DevTools team's official MCP server; this layer adds targeting, assertions, evidence, guards, and reporting.</li>
+    <li>Code dependencies: Python standard library only. 85 unit tests pass in CI.</li>
+    <li>Every run keeps screenshots with SHA-256 hashes and a <b>seven-family failure taxonomy</b>: <code>element_not_found</code>, <code>timeout</code>, <code>login_required</code>, <code>assertion_failed</code>, <code>policy_blocked</code>, <code>http_error</code>/<code>tool_error</code>, <code>session_*</code>, <code>stdout_pollution</code>.</li>
+    <li>Destructive clicks (delete, pay, transfer, send) are blocked unless the scenario marks them confirmed and the run allows them.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>2. RAG diagnostics <span class="tag dev">In development</span></h3>
+  <p>A harness that separates two questions a team usually cannot answer: <b>which document version is authoritative</b>, and <b>what one resolved answer costs</b>.</p>
+  <ul>
+    <li>Answers that come from a superseded revision are made visible before launch, not after a customer complains.</li>
+    <li>Cost is reported per resolved request, so an agent's price can be compared across configurations.</li>
+  </ul>
+</div>
+
+<div class="card">
+  <h3>3. Accessibility pre-diagnosis and agent cost diagnosis <span class="tag dev">In development</span></h3>
+  <p>A keyboard and focus pre-check mapped to the Korean web accessibility standard (KWCAG 2.2), and a cost diagnosis template for multi-step agents. Both are packaged from internal tools and published when the measurements are reproducible.</p>
+</div>
+
+<h2>Measured, with conditions</h2>
+<p>We publish the number together with the setup, and we say where it does not hold. This table is from a 2 vCPU Linux host with no GPU, on 2026-12-01.</p>
+
+<table>
+  <thead><tr><th>Measurement</th><th>Result</th><th>Condition</th></tr></thead>
+  <tbody>
+    <tr><td>Representative scenarios</td><td><b>4 / 4 passed</b></td><td>local admin-page model, headless Chrome</td></tr>
+    <tr><td>Negative controls correctly classified</td><td><b>4 / 4</b></td><td>wrong button, slow page, missing session, broken assertion</td></tr>
+    <tr><td>Time per scenario</td><td>1,271 – 2,526 ms</td><td>includes ~1.0 s browser-server start</td></tr>
+    <tr><td>Login session injection</td><td><b>5 / 5</b></td><td>cookie file, storage_state, Chrome profile</td></tr>
+    <tr><td>Targeting by role + name vs position</td><td><b>2 / 2</b> vs <b>0 / 2</b></td><td>same page, two layouts (order reversed)</td></tr>
+    <tr><td>Retrieval R@1 with a latest-version filter</td><td>50.0% → <b>88.9%</b></td><td>36-item internal set, 2 vCPU, no LLM; only where revision metadata exists</td></tr>
+    <tr><td>Accessibility pre-check throughput</td><td>94 – 101 s per page</td><td>2 vCPU, automated checks only</td></tr>
+  </tbody>
+</table>
+
+<p class="note">A number without its condition is advertising. Where a method depends on metadata a team may not have, we say so before the demo, not after the invoice.</p>
+
+<h2>How we work</h2>
+<ul>
+  <li><b>Evidence first.</b> A result without a screenshot hash and a step log is a claim.</li>
+  <li><b>Owned, not resold.</b> Code is Apache-2.0 where it can be, and the customer keeps their copy either way.</li>
+  <li><b>Limits stated.</b> Captchas, second-factor prompts, and bot-blocking pages are out of scope. Headless rendering differs slightly from a real screen. Buttons without an accessible name cannot be targeted.</li>
+  <li><b>No promises we cannot measure.</b> We do not claim guaranteed savings, guaranteed pass rates, or a "fully automatic" audit.</li>
+</ul>
+
+<h2>Open source and records</h2>
+<ul>
+  <li><code>aiget-webops-mcp</code> — <a href="https://github.com/Gros19/aiget-webops-mcp">github.com/Gros19/aiget-webops-mcp</a> (Apache-2.0, Python standard library only, 85 tests)</li>
+  <li><code>outsourcing-demos</code> — <a href="https://github.com/Gros19/outsourcing-demos">github.com/Gros19/outsourcing-demos</a> (multi-tenant RAG support chatbot; 10-second automation diagnostic web app)</li>
+  <li>Profile hub — <a href="https://github.com/Gros19">github.com/Gros19</a></li>
+</ul>
+
+<h2>Contact</h2>
+<p>Founder and developer: <b>Kim Bogyu</b> — software developer since 2022 (React Native, FastAPI, LangGraph, Supabase, Next.js), certified Information Processing Engineer, completing an AI major at Korea National Open University.</p>
+<p>Email <a href="mailto:aiget0924@gmail.com">aiget0924@gmail.com</a>. We answer within one business day.</p>
+
+<footer>
+  AIGET · sole proprietorship, Republic of Korea · business registration 701-37-01525 · opened 2025-09-24<br>
+  12, Osang 3-gil, Jungdong-myeon, Sangju-si, Gyeongsangbuk-do, Republic of Korea<br>
+  <span class="small">Measured figures on this page come from the dated runs published in each repository. Conditions are stated with them.</span>
+</footer>
+
+</div>
+</body>
+</html>
