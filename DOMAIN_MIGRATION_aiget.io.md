@@ -94,7 +94,7 @@
 | 07:0x | `feat/aiget-io-domain` 푸시 → main FF 머지·푸시 (`c17a005`) | Pages가 `CNAME`을 읽어 커스텀 도메인 자동 설정 |
 | 07:0x | 인증서 상태 확인 | `approved`, 도메인 `aiget.io`·`www.aiget.io`, 만료 2027-03-12 |
 | 07:1x | **Enforce HTTPS 체크**(저장소 Settings → Pages, API는 권한 없음 `403 Resource not accessible by integration`) | `https_enforced: true` |
-| 07:1x | 라이브 검증 | 아래 표 |
+| 07:1x~07:3x | 라이브 검증 · `http://` 301 확인 | 아래 표 |
 
 | URL | 결과 |
 |---|---|
@@ -107,4 +107,4 @@
 | `https://www.aiget.io/` | 301 → `https://aiget.io/` |
 | `https://gros19.github.io/aiget-landing/leadmagnet/` | 301 → `https://aiget.io/leadmagnet/` |
 
-남은 확인: `http://aiget.io/`(apex, `/`)가 엣지 캐시(10분) 때문에 아직 200으로 응답하는 것을 봤고 `/products/`는 301이었다 — 캐시 만료 후 재확인 필요. HTTPS 자체는 정상.
+`http://aiget.io/`는 Enforce HTTPS 직후 캐시 때문에 잠시 200이었고, **07:3x에 301 → `https://aiget.io/` 확인 완료**(`/products/`도 동일).
