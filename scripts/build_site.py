@@ -22,7 +22,7 @@ ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "dist"
 
 # dist로 그대로 복사할 것 (공개 자산)
-COPY = ["404.html", "assets", "products", "leadmagnet", "robots.txt", "sitemap.xml"]
+COPY = ["404.html", "assets", "static", "products", "leadmagnet", "audio", "robots.txt", "sitemap.xml"]
 
 HREFLANG = (
     '<link rel="alternate" hreflang="ko" href="https://aiget.io/kr/">\n'

@@ -13,5 +13,19 @@
     { "pattern": "aiget.io", "custom_domain": true },
     { "pattern": "www.aiget.io", "custom_domain": true }
   ],
+  "d1_databases": [
+    {
+      "binding": "LEADS",
+      "database_name": "aiget-leads",
+      "database_id": "2a3ef734-4dd9-403e-ab0f-9e6d9e0bf30b"
+    }
+  ],
+  "send_email": [
+    {
+      "name": "EMAIL",
+      "destination_address": "aiget0924@gmail.com",
+      "allowed_sender_addresses": ["noreply@aiget.io", "kr@aiget.io"]
+    }
+  ],
   "observability": { "enabled": true }
 }
