@@ -103,4 +103,4 @@ npx wrangler deploy                      # wrangler.jsonc: aiget.io, www.aiget.i
 - Worker 이름 `aiget-site` · 계정 `aiget0924@gmail.com` · Free 플랜.
 - DNS: apex A 레코드(GitHub Pages 4개)·`www` CNAME은 삭제했고, 커스텀 도메인이 레코드와 인증서를 자동 관리한다.
 - `redirect`용 별도 Worker는 `projects/aiget-redirect/`(`r.aiget.io`).
-- GitHub Pages 설정(저장소 Settings → Pages)은 이 연결 권한으로 바꿀 수 없어(403) 그대로 남아 있다. `CNAME` 파일은 삭제했다.
+- `CNAME` 파일을 삭제하고 푸시하자 GitHub Pages가 커스텀 도메인을 놓았다(`cname: null`). 저장소는 `https://gros19.github.io/aiget-landing/`에서 200으로 남아 있어 롤백 경로가 된다(Settings는 이 연결 권한으로 쓸 수 없지만 손댈 필요가 없어졌다).
