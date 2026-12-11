@@ -1,6 +1,6 @@
 # aiget.io 커스텀 도메인 전환 준비 (2026-12-12)
 
-브랜치 `feat/aiget-io-domain`에 전환에 필요한 코드 변경을 **준비만** 해 두었다. 실제 배포(main 머지)는 DNS가 살아난 뒤에 한다.
+전환 **완료 (2026-12-12 07:0x KST)** — DNS가 살아난 것을 확인한 뒤 같은 날 머지·배포했다. 이 문서는 실행 기록과 남은 게이트(이메일 주소 교체·색인)를 남긴다.
 
 ## 1. 지금 상태 (실측 2026-12-12 06:40 KST)
 
@@ -9,10 +9,12 @@
 | 등록 | Cloudflare, Inc · 등록 2026-12-11T21:24:32Z(= 12-12 06:24 KST) · 만료 2027-12-11 | .io RDAP `rdap.identitydigital.services/rdap/domain/aiget.io` |
 | 상태 | `client transfer prohibited`, `add period` | 위 RDAP |
 | 네임서버 | `nicole.ns.cloudflare.com`, `ajay.ns.cloudflare.com` (레지스트리 등록 2026-12-11T21:30:04Z) | 위 RDAP |
-| 위임 전파 | **미완** — Cloudflare DNS(1.1.1.1 DoH)·Google DNS(8.8.8.8 DoH) 모두 `aiget.io` A/NS/MX에 **NXDOMAIN(Status 3)** | `https://cloudflare-dns.com/dns-query?name=aiget.io&type=A`, `https://dns.google/resolve?name=aiget.io&type=A` |
-| 현재 라이브 사이트 | `https://gros19.github.io/aiget-landing/` (Pages: main / `/`, cname `null`, https_enforced `true`) | `gh api repos/Gros19/aiget-landing/pages` |
+| DNS (06:40) | NXDOMAIN → **06:5x 위임 전파**, **07:0x A 레코드 4개·`www` CNAME 응답 확인** | Cloudflare·Google DoH |
+| DNS 현재값 | `aiget.io` A = `185.199.108.153`·`.109.`·`.110.`·`.111.` (TTL 300, **프록시 안 됨**) · `www` CNAME → `gros19.github.io` · `MX` = `route1~3.mx.cloudflare.net`(Email Routing) · SPF TXT 존재 | DoH 실측 |
+| Pages | `cname: aiget.io` · 인증서 **approved**(`aiget.io`, `www.aiget.io` · 만료 2027-03-12) · `https_enforced: true` | `gh api repos/Gros19/aiget-landing/pages` |
+| 라이브 | `https://aiget.io/`·`/leadmagnet/`·`/products/`·`/leadmagnet/…pdf`·`/assets/og.png`·`/sitemap.xml`·`/robots.txt` **전부 200** · `gros19.github.io/aiget-landing/…` → **301 → https://aiget.io/…** | curl 2026-12-12 07:1x |
 
-→ **DNS가 아직 응답하지 않으므로 CNAME 푸시·Pages 커스텀 도메인 설정을 하지 않았다.** 먼저 푸시하면 Pages가 `gros19.github.io/aiget-landing/` 요청을 `aiget.io`로 리다이렉트해 **기존 HTTPS 접속이 끊긴다.**
+(06:40 시점의 기록) DNS가 응답하기 전에는 CNAME 푸시·Pages 커스텀 도메인 설정을 하지 않았다 — 먼저 푸시하면 Pages가 `gros19.github.io/aiget-landing/` 요청을 `aiget.io`로 리다이렉트해 기존 HTTPS 접속이 끊긴다. **07:0x A·`www` 응답을 확인한 뒤 실행했고, 실행 기록은 §7.**
 
 ## 2. 코드 점검 결과 — 경로
 
@@ -80,3 +82,29 @@
 | Pages 커스텀 도메인 설정 | 위와 같음. API로 설정하면 Pages가 즉시 새 도메인 기준으로 리다이렉트한다 |
 | 푸터 이메일 `hello@aiget.io` 교체 | Email Routing 수신 확인 전이라 연락처가 죽을 위험 |
 | Search Console·Web Analytics 등록 | 계정 로그인·속성 소유 확인이 필요한 별도 작업 |
+
+## 7. 전환 실행 기록 (2026-12-12)
+
+| 시각(KST) | 한 일 | 확인 |
+|---|---|---|
+| 06:24 | 도메인 등록(RDAP) | NS `nicole`·`ajay` |
+| 06:40 | 상태 점검 | A/NS/MX **NXDOMAIN** → CNAME 보류 |
+| 06:5x | 위임 전파 | NS 응답 · MX(Email Routing)·SPF 응답 |
+| 07:0x | apex A 4개 + `www` CNAME 응답 확인 | 프록시 아님(185.199.x) |
+| 07:0x | `feat/aiget-io-domain` 푸시 → main FF 머지·푸시 (`c17a005`) | Pages가 `CNAME`을 읽어 커스텀 도메인 자동 설정 |
+| 07:0x | 인증서 상태 확인 | `approved`, 도메인 `aiget.io`·`www.aiget.io`, 만료 2027-03-12 |
+| 07:1x | **Enforce HTTPS 체크**(저장소 Settings → Pages, API는 권한 없음 `403 Resource not accessible by integration`) | `https_enforced: true` |
+| 07:1x | 라이브 검증 | 아래 표 |
+
+| URL | 결과 |
+|---|---|
+| `https://aiget.io/` | 200 · 34,170B · `og:url`=`https://aiget.io/` · `canonical`=`https://aiget.io/` |
+| `https://aiget.io/leadmagnet/` | 200 · 22,244B |
+| `https://aiget.io/products/` | 200 · 9,264B |
+| `https://aiget.io/leadmagnet/aiget_rag_checklist_2026-12-12.pdf` | 200 · 212,100B · `application/pdf` |
+| `https://aiget.io/assets/og.png` | 200 · 70,670B |
+| `https://aiget.io/sitemap.xml` · `/robots.txt` | 200 |
+| `https://www.aiget.io/` | 301 → `https://aiget.io/` |
+| `https://gros19.github.io/aiget-landing/leadmagnet/` | 301 → `https://aiget.io/leadmagnet/` |
+
+남은 확인: `http://aiget.io/`(apex, `/`)가 엣지 캐시(10분) 때문에 아직 200으로 응답하는 것을 봤고 `/products/`는 301이었다 — 캐시 만료 후 재확인 필요. HTTPS 자체는 정상.
