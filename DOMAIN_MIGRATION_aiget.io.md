@@ -106,5 +106,6 @@
 | `https://aiget.io/sitemap.xml` · `/robots.txt` | 200 |
 | `https://www.aiget.io/` | 301 → `https://aiget.io/` |
 | `https://gros19.github.io/aiget-landing/leadmagnet/` | 301 → `https://aiget.io/leadmagnet/` |
+| `https://gros19.github.io/aiget-landing/`(루트) | 301 → `http://aiget.io/` → 301 → `https://aiget.io/` 200 (2홉) — 첫 홉이 http인 것은 GitHub가 캐시한 옛 `html_url` 값이며 최종 도착은 https |
 
 `http://aiget.io/`는 Enforce HTTPS 직후 캐시 때문에 잠시 200이었고, **07:3x에 301 → `https://aiget.io/` 확인 완료**(`/products/`도 동일).
