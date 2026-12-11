@@ -1,0 +1,14 @@
+{
+  "name": "aiget-landing",
+  "private": true,
+  "version": "2.0.0",
+  "description": "aiget.io — Cloudflare Workers(Static Assets) 사이트. 국문 /·/kr, 영문 /en",
+  "scripts": {
+    "build": "python3 scripts/build_site.py",
+    "deploy": "python3 scripts/build_site.py && wrangler deploy",
+    "dev": "python3 scripts/build_site.py && wrangler dev"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  }
+}

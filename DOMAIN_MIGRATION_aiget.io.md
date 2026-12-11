@@ -109,3 +109,20 @@
 | `https://gros19.github.io/aiget-landing/`(루트) | 301 → `http://aiget.io/` → 301 → `https://aiget.io/` 200 (2홉) — 첫 홉이 http인 것은 GitHub가 캐시한 옛 `html_url` 값이며 최종 도착은 https |
 
 `http://aiget.io/`는 Enforce HTTPS 직후 캐시 때문에 잠시 200이었고, **07:3x에 301 → `https://aiget.io/` 확인 완료**(`/products/`도 동일).
+
+## 8. Cloudflare Workers 이관 (2026-12-12 07:2x KST)
+
+GitHub Pages → **Cloudflare Workers(Static Assets)**. 같은 날 07:0x에 Pages로 붙였던 커스텀 도메인을 Worker로 옮겼다.
+
+| 항목 | 이관 전 | 이관 후 |
+|---|---|---|
+| 서빙 | GitHub Pages(`main` 루트) | Worker `aiget-site` (`projects/aiget-landing/src/index.js` + `dist/`) |
+| DNS apex | A 4개 → `185.199.108~111.153` (DNS only) | 커스텀 도메인이 자동 생성·관리 |
+| `www` | CNAME → `gros19.github.io` | 커스텀 도메인 + Worker가 301 → `https://aiget.io` |
+| HTTPS | Pages Let's Encrypt + Enforce HTTPS | Cloudflare 엣지 인증서 + `Always Use HTTPS` 켬 |
+| 경로 | `/`·`/products/`·`/leadmagnet/` | 위 + `/kr`(국문)·`/en`(영문), 404 페이지 |
+
+- **언어 라우팅**: 국문 원본 `index.html` 1벌, 영문 원본 `products/index.html` 1벌만 두고 `scripts/build_site.py`가 `dist/kr/index.html`·`dist/en/index.html`을 만든다(상대경로 → 절대경로, canonical·og:url 치환, hreflang 삽입). Worker는 `/kr`·`/en`을 그 디렉터리로 넘긴다.
+- **이메일 게이트 해제**: 06:45 실수신 테스트로 `hello@aiget.io` 전달을 확인했으므로 §4-6의 `mailto:` 3곳을 `hello@aiget.io`로 교체했다(`index.html` 2곳, `products/index.html` 2곳 — 링크 문구 포함).
+- **되돌리기**: `wrangler.jsonc`의 `routes`를 비우고 배포하면 workers.dev/커스텀 도메인 없이 남고, Git에서 이전 커밋으로 되돌린 뒤 Pages DNS(A 4개 + `www` CNAME)를 다시 만들고 Pages 설정을 쓰면 이관 전 상태로 돌아간다.
+- Pages 설정은 이 GitHub 연결 권한으로 변경할 수 없다(403 `Resource not accessible by integration`). 저장소 `CNAME` 파일은 삭제했다.

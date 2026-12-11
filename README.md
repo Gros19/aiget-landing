@@ -77,3 +77,30 @@ gh api -X POST repos/Gros19/aiget-landing/pages -f source[branch]=main -f source
 | 폼 주소 | `index.html` 7곳 일괄, `SITE.md` §5 |
 | 색·서체 | `index.html` `:root` + `DESIGN.md` §2·§3 (같은 날 함께) |
 | 데모 컷 문구 | `demo/build_animatic.py` → 재실행, `demo/storyboard_30s.md` 동시 수정 |
+
+## 3-1. 배포 — Cloudflare Workers (Static Assets) · 2026-12-12 이관
+
+GitHub Pages 대신 **Cloudflare Workers(Static Assets, Free 플랜)** 가 `aiget.io`를 서빙한다.
+국문/영문을 한 벌의 원본으로 나눠 쓰기 위해 Worker(`src/index.js`)가 경로만 매핑한다.
+
+| 경로 | 응답 | 원본 |
+|---|---|---|
+| `/` | 국문 메인 | `index.html` |
+| `/kr`, `/kr/` | 국문 메인 (canonical `/kr/`) | `index.html` → 빌드 시 `dist/kr/index.html` |
+| `/en`, `/en/` | 영문 제품 페이지 (canonical `/en/`) | `products/index.html` → 빌드 시 `dist/en/index.html` |
+| `/products/` | 영문 제품 페이지 (기존 링크 유지) | `products/index.html` |
+| `/leadmagnet/` | B2B 리드마그넷 HTML + PDF | `leadmagnet/` |
+| `www.aiget.io` | 301 → `aiget.io` | Worker |
+
+```bash
+cd projects/aiget-landing
+python3 scripts/build_site.py            # dist/ 생성(원본 1벌 + /kr·/en 사본 + 404)
+npx wrangler deploy                      # wrangler.jsonc: aiget.io, www.aiget.io 커스텀 도메인
+```
+
+- 빌드 산출물 `dist/`는 커밋하지 않는다(`.gitignore`).
+- 커밋되는 파일: `src/index.js`, `wrangler.jsonc`, `scripts/build_site.py`, `package.json`, `404.html`.
+- Worker 이름 `aiget-site` · 계정 `aiget0924@gmail.com` · Free 플랜.
+- DNS: apex A 레코드(GitHub Pages 4개)·`www` CNAME은 삭제했고, 커스텀 도메인이 레코드와 인증서를 자동 관리한다.
+- `redirect`용 별도 Worker는 `projects/aiget-redirect/`(`r.aiget.io`).
+- GitHub Pages 설정(저장소 Settings → Pages)은 이 연결 권한으로 바꿀 수 없어(403) 그대로 남아 있다. `CNAME` 파일은 삭제했다.

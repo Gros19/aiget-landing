@@ -58,6 +58,10 @@ p{margin:0}
 .nav-links{display:flex;gap:22px;margin-left:auto}
 .nav-links a{font-size:.92rem;color:var(--ink-2);text-decoration:none;font-weight:600}
 .nav-links a:hover{color:var(--signal-ink)}
+.lang{display:flex;gap:6px;margin-left:auto;font-family:var(--mono);font-size:.74rem}
+.lang a{padding:3px 8px;border:1px solid var(--line);border-radius:999px;text-decoration:none;color:var(--muted)}
+.lang a:hover{color:var(--signal-ink);border-color:var(--signal)}
+.lang a[aria-current]{background:var(--ink);border-color:var(--ink);color:#fff}
 .nav-cta{display:inline-flex;align-items:center;gap:7px;background:var(--ink);color:#fff;
   text-decoration:none;font-weight:700;font-size:.9rem;padding:10px 16px;border-radius:999px;white-space:nowrap}
 .nav-cta:hover{background:#000;color:#fff}
@@ -227,6 +231,10 @@ footer{border-top:1px solid var(--line);padding:36px 0 46px;font-size:.86rem;col
       <a href="#work">작업 방식</a>
       <a href="#faq">FAQ</a>
     </nav>
+    <span class="lang" aria-label="언어 선택">
+      <a href="/kr/" aria-current="true" lang="ko">KR</a>
+      <a href="/en/" hreflang="en" lang="en">EN</a>
+    </span>
     <a class="nav-cta" href="https://docs.google.com/forms/d/e/1FAIpQLScOZKOkkWySeAU1zkCNI23Rlo38M-ulvLhXxd6zjtoC_hUTvQ/viewform">무료 진단 <span class="arrow">→</span></a>
   </div>
 </header>
@@ -517,11 +525,12 @@ footer{border-top:1px solid var(--line);padding:36px 0 46px;font-size:.86rem;col
         <a href="https://link.inpock.co.kr/aiget" target="_blank" rel="noopener">인포크</a>
         <a href="https://github.com/Gros19" target="_blank" rel="noopener">GitHub</a>
         <a href="https://gos19.tistory.com" target="_blank" rel="noopener">블로그</a>
-        <a href="mailto:aiget0924@gmail.com">aiget0924@gmail.com</a>
+        <a href="/en/" hreflang="en" lang="en">English</a>
+        <a href="mailto:hello@aiget.io">hello@aiget.io</a>
       </div>
     </div>
     <p class="foot-note">
-      상호 아이게트(AIGET) · 문의 aiget0924@gmail.com<br>
+      상호 아이게트(AIGET) · 문의 hello@aiget.io<br>
       세금계산서: 재개업(2027-01-04 이후)부터 아이게트 사업자로 발행 가능. 그 전 계약은 견적서·계약서 발행.<br>
       표시 가격은 모두 VAT 포함 총액입니다. © 2026 AIGET.
     </p>
