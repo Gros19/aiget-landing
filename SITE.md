@@ -83,7 +83,7 @@
 | 블로그 | `https://gos19.tistory.com` | 작업 방식, Footer |
 | 문의 메일 | `aiget0924@gmail.com` | Footer, FAQ |
 
-> 폼 주소를 바꾸려면 `index.html`에서 위 URL을 찾아 7곳을 한 번에 바꾼다(에디터의 전체 바꾸기). 나중에 도메인이 생기면 `hello@도메인` 메일을 만들어 Footer·FAQ의 주소를 함께 바꾼다 — **AWS Activate Founders는 신청서 이메일 도메인과 사이트 도메인이 같아야** 한다.
+> 폼 주소를 바꾸려면 `index.html`에서 위 URL을 찾아 7곳을 한 번에 바꾼다(에디터의 전체 바꾸기). **도메인은 `aiget.io`로 확보됐다(2026-12-12, Cloudflare 등록).** Email Routing(`hello@aiget.io`·`dev@`·`kr@`·`audio@`)이 실제 수신되는 것을 확인한 뒤 Footer·FAQ의 `aiget0924@gmail.com`을 `hello@aiget.io`로 바꾼다 — **AWS Activate Founders는 신청서 이메일 도메인과 사이트 도메인이 같아야** 한다. 전환 순서는 `DOMAIN_MIGRATION_aiget.io.md`.
 
 ## 6. 재사용 지도 (1개 산출물 → 4곳)
 

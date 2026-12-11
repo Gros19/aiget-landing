@@ -13,6 +13,7 @@
 | `index.html` | 원페이지 본체. 외부 의존 0(웹폰트·CDN·프레임워크 없음). 1120px 컨테이너, 900/860/760/520/420px 브레이크포인트 |
 | `DESIGN.md` | 디자인 시스템 기준서(색·서체·컴포넌트·간격·모션·접근성) — stitch `design-md` 형식 |
 | `SITE.md` | IA·문안 전문·CTA 링크 목록·재사용 지도 |
+| `DOMAIN_MIGRATION_aiget.io.md` | 커스텀 도메인 `aiget.io` 전환 준비 — 바뀐 값·전환 순서·검증·되돌리기 |
 | `assets/og.png` | 공유 카드 이미지 1200×630 (PIL 생성) |
 | `demo/storyboard_30s.md` | 30초 데모 스토리보드·스크립트·플랫폼별 사양·촬영 방법 |
 | `demo/animatic.webm` | 스토리보드를 그대로 옮긴 1080×1920 / 30초 애니매틱(무음). 컷 길이·자막 위치·리듬 검증용 |
@@ -40,6 +41,8 @@ gh api -X POST repos/Gros19/aiget-landing/pages -f source[branch]=main -f source
 ```
 
 > **배포 완료 (2026-12-05)**: 공개 저장소 `Gros19/aiget-landing`, Pages `main` / `(root)`, 라이브 <https://gros19.github.io/aiget-landing/>. 아래 명령은 재현·이전용으로 남긴다.
+>
+> **커스텀 도메인 `aiget.io` 전환 준비 (2026-12-12)**: 도메인을 확보했다(Cloudflare 등록). 전환에 필요한 코드 변경(`og:url`·`og:image` 절대 URL, `canonical`, `CNAME`, `robots.txt`, `sitemap.xml`)을 브랜치 **`feat/aiget-io-domain`**에 준비해 두었다. **DNS(A 레코드 4개 + `www` CNAME)가 실제 응답하기 전에는 머지·`CNAME` 푸시를 하지 않는다** — 먼저 푸시하면 기존 `gros19.github.io/aiget-landing/` 접속이 `aiget.io`로 넘어가 HTTPS가 끊긴다. 순서·검증·되돌리기는 **`DOMAIN_MIGRATION_aiget.io.md`** 참고.
 >
 > 실제 서비스 도메인을 쓰려면: ⑴ 도메인 구입(`aiget.kr` 등, 연 1~3만 원) ⑵ 저장소에 `CNAME` 파일 추가 ⑶ DNS에 `CNAME → gros19.github.io` ⑷ Pages 설정에서 custom domain + Enforce HTTPS. **이때 같은 도메인의 메일(`hello@aiget.kr`)을 만들어 Footer·FAQ 주소를 바꿔야** AWS Activate Founders의 "신청서 이메일 도메인 = 회사 웹사이트 도메인" 조건을 만족한다.
 >

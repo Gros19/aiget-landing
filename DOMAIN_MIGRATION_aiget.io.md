@@ -1,0 +1,82 @@
+# aiget.io 커스텀 도메인 전환 준비 (2026-12-12)
+
+브랜치 `feat/aiget-io-domain`에 전환에 필요한 코드 변경을 **준비만** 해 두었다. 실제 배포(main 머지)는 DNS가 살아난 뒤에 한다.
+
+## 1. 지금 상태 (실측 2026-12-12 06:40 KST)
+
+| 항목 | 값 | 근거 |
+|---|---|---|
+| 등록 | Cloudflare, Inc · 등록 2026-12-11T21:24:32Z(= 12-12 06:24 KST) · 만료 2027-12-11 | .io RDAP `rdap.identitydigital.services/rdap/domain/aiget.io` |
+| 상태 | `client transfer prohibited`, `add period` | 위 RDAP |
+| 네임서버 | `nicole.ns.cloudflare.com`, `ajay.ns.cloudflare.com` (레지스트리 등록 2026-12-11T21:30:04Z) | 위 RDAP |
+| 위임 전파 | **미완** — Cloudflare DNS(1.1.1.1 DoH)·Google DNS(8.8.8.8 DoH) 모두 `aiget.io` A/NS/MX에 **NXDOMAIN(Status 3)** | `https://cloudflare-dns.com/dns-query?name=aiget.io&type=A`, `https://dns.google/resolve?name=aiget.io&type=A` |
+| 현재 라이브 사이트 | `https://gros19.github.io/aiget-landing/` (Pages: main / `/`, cname `null`, https_enforced `true`) | `gh api repos/Gros19/aiget-landing/pages` |
+
+→ **DNS가 아직 응답하지 않으므로 CNAME 푸시·Pages 커스텀 도메인 설정을 하지 않았다.** 먼저 푸시하면 Pages가 `gros19.github.io/aiget-landing/` 요청을 `aiget.io`로 리다이렉트해 **기존 HTTPS 접속이 끊긴다.**
+
+## 2. 코드 점검 결과 — 경로
+
+| 점검 | 결과 |
+|---|---|
+| 내부 링크 상대경로 | ✅ 전부 상대경로다. `index.html` → `./leadmagnet/`, `leadmagnet/index.html` → `../`·`./aiget_rag_checklist_2026-12-12.pdf`, `products/index.html` → 외부 링크만. **루트 도메인(`/`)과 하위경로(`/aiget-landing/`) 양쪽에서 동작**하므로 도메인 전환으로 깨지는 링크는 0건 |
+| 절대경로 하드코딩 | 2곳뿐 — `index.html`의 `og:url`·`og:image`(아래에서 수정) |
+| CSS·JS | 인라인. 외부 CDN·워크폰트 요청 0건(아이콘은 data URI) |
+| PDF·이미지 | 상대경로(`./assets/og.png`·`./…pdf`) → 도메인과 무관 |
+
+## 3. 이 브랜치에서 바꾼 것
+
+| 파일 | before | after | 이유 |
+|---|---|---|---|
+| `index.html` | `og:url` = `https://gros19.github.io/aiget-landing/` | `https://aiget.io/` | 공유 카드·검색이 정식 주소를 가리키게 |
+| `index.html` | `og:image` = `…github.io/aiget-landing/assets/og.png` | `https://aiget.io/assets/og.png` | 미리보기 이미지 절대 URL(크롤러는 상대경로를 못 쓴다) |
+| `index.html` | canonical 없음 | `<link rel="canonical" href="https://aiget.io/">` | github.io·aiget.io 중복 색인 방지 |
+| `leadmagnet/index.html` | `og:url` = `…github.io/aiget-landing/leadmagnet/`, canonical 없음 | `https://aiget.io/leadmagnet/` + canonical | 동일 |
+| `products/index.html` | og 태그·canonical 없음 | `og:type`·`og:url`·`og:title`·canonical 추가 | 동일 |
+| `CNAME` (신규) | — | `aiget.io` | Pages 커스텀 도메인 표식 |
+| `robots.txt` (신규) | — | 전체 허용 + `Sitemap: https://aiget.io/sitemap.xml` | 도메인 확정 후 색인 경로 |
+| `sitemap.xml` (신규) | — | `/`·`/leadmagnet/`·`/products/` 3개 URL | 동일 |
+| `README.md` | 배포 절차가 github.io 기준 | aiget.io 기준으로 갱신 | 문서 정합 |
+
+`leadmagnet/index.html`은 손으로 고치지 않고 생성기(`drafts/lead_magnet_b2b_2026-12-12/build.py`)를 고쳐 재빌드했다(`SITE = "https://aiget.io"`). 재빌드 결과가 이 브랜치 파일과 **문자 단위로 동일**함을 확인했다.
+
+## 4. 전환 순서 (DNS 살아난 뒤, 위에서부터)
+
+1. **DNS 응답 확인** — `aiget.io` A 레코드 4개(`185.199.108.153`·`.109.`·`.110.`·`.111.`)와 `www` CNAME(`gros19.github.io`)이 공개 리졸버에서 실제로 응답하는지 확인한다.
+   ```bash
+   curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=aiget.io&type=A'
+   ```
+   `Status:0` + 위 4개 IP가 나오기 전에는 다음 단계로 가지 않는다.
+2. **CNAME 푸시(머지)**
+   ```bash
+   cd projects/aiget-landing
+   git push origin feat/aiget-io-domain
+   git checkout main && git merge --ff-only feat/aiget-io-domain && git push origin main
+   ```
+3. **Pages 커스텀 도메인 + HTTPS** (DNS 확인 직후)
+   > ⚠️ **Cloudflare 프록시(주황 구름)를 끄고 DNS only(회색 구름)로 둔다.** A 레코드 4개와 `www` CNAME이 프록시되면 GitHub가 Let's Encrypt 인증서를 발급하지 못해 `Enforce HTTPS`가 비활성으로 남는다("Unavailable for your site…"). SSL/TLS 모드를 `Flexible`로 두고 `Enforce HTTPS`를 켜면 무한 리다이렉트가 난다 → `Full` 이상 + GitHub 인증서 조합이 맞다. 출처: Cloudflare Community(GitHub 지원 답변 인용) https://community.cloudflare.com/t/github-pages-require-disabling-cfs-http-proxy/147401 · Cloudflare SSL 리다이렉트 문제 https://developers.cloudflare.com/ssl/troubleshooting/too-many-redirects/
+   ```bash
+   gh api -X PUT repos/Gros19/aiget-landing/pages -f cname=aiget.io
+   gh api -X PUT repos/Gros19/aiget-landing/pages -F https_enforced=true
+   ```
+4. **검증** — `https://aiget.io/`·`/leadmagnet/`·`/leadmagnet/aiget_rag_checklist_2026-12-12.pdf`·`/products/`가 200이고, `https://gros19.github.io/aiget-landing/`은 `aiget.io`로 301 되는지 확인. `og:url`·`canonical`이 새 도메인을 가리키는지도 HTML로 확인.
+5. **공유 카드 갱신** — X·쓰레드·크몽 프로필의 링크를 `https://aiget.io/`로 교체(플랫폼별로 캐시가 남으므로 카드 미리보기가 옛 도메인으로 보이면 각 플랫폼 카드 갱신 요청).
+6. **이메일 주소 교체(별도 게이트)** — Cloudflare Email Routing에서 `hello@`·`dev@`·`kr@`·`audio@aiget.io`가 **실제 수신되는 것을 확인한 뒤** 아래 3곳을 바꾼다. 확인 전에 바꾸면 연락처가 죽는다.
+   - `index.html` 푸터 `<a href="mailto:aiget0924@gmail.com">aiget0924@gmail.com</a>`
+   - `products/index.html` 2곳(`mailto:` 링크 + `Email …` 문장)
+   - `SITE.md` §4 문안(있다면 동일 표기)
+   이 교체는 **AWS Activate Founders의 "신청 이메일 도메인 = 웹사이트 도메인" 조건**을 만족시키는 단계이기도 하다(README §3 주의 참고).
+7. **색인(선택)** — Search Console에 `aiget.io` 속성 추가 → `sitemap.xml` 제출. Cloudflare Web Analytics 스니펫은 별도 작업에서 주입.
+
+## 5. 되돌리기
+
+- Pages 커스텀 도메인을 지우면(`gh api -X DELETE repos/Gros19/aiget-landing/pages`는 Pages 자체를 끄므로 쓰지 않는다) — 대신 `gh api -X PUT repos/Gros19/aiget-landing/pages -f cname=""`로 도메인만 해제하고, 저장소의 `CNAME` 파일을 삭제 커밋한다.
+- 코드 값은 `git revert <커밋>` 한 번으로 원복된다(og:url·og:image·canonical·CNAME·robots·sitemap).
+
+## 6. 하지 않은 것과 이유
+
+| 하지 않은 것 | 이유 |
+|---|---|
+| `CNAME` 푸시 · main 머지 | DNS가 NXDOMAIN → 푸시하면 기존 `gros19.github.io/aiget-landing/` HTTPS가 끊긴다 |
+| Pages 커스텀 도메인 설정 | 위와 같음. API로 설정하면 Pages가 즉시 새 도메인 기준으로 리다이렉트한다 |
+| 푸터 이메일 `hello@aiget.io` 교체 | Email Routing 수신 확인 전이라 연락처가 죽을 위험 |
+| Search Console·Web Analytics 등록 | 계정 로그인·속성 소유 확인이 필요한 별도 작업 |
